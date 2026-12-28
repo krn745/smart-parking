@@ -22,21 +22,34 @@
   </header>
 
   <!-- Authentication View -->
-  <main id="login">
-    <section class="stack">
-      <h3>Driver &amp; Admin Login</h3>
-      <input id="le" type="email" placeholder="Email">
-      <input id="lp" type="password" placeholder="Password">
-      <button id="loginBtn">Login</button>
-    </section>
+  <main id="login" class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="signin">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+      </div>
 
-    <section class="stack">
-      <h3>New Driver Registration</h3>
-      <input id="rn" placeholder="Full Name">
-      <input id="re" type="email" placeholder="Email Address">
-      <input id="rph" type="tel" placeholder="Phone Number">
-      <input id="rp" type="password" placeholder="Password (8+ chars)">
-      <button id="regBtn">Register</button>
+      <div id="signinPane" class="stack">
+        <h3>Driver &amp; Admin Login</h3>
+        <label class="field-label" for="le">Email Address</label>
+        <input id="le" type="email" placeholder="you@example.com" autocomplete="email">
+        <label class="field-label" for="lp">Password</label>
+        <input id="lp" type="password" placeholder="Enter your password" autocomplete="current-password">
+        <button id="loginBtn" type="button">Login</button>
+      </div>
+
+      <div id="registerPane" class="stack" hidden>
+        <h3>New Driver Registration</h3>
+        <label class="field-label" for="rn">Full Name</label>
+        <input id="rn" placeholder="Full Name" autocomplete="name">
+        <label class="field-label" for="re">Email Address</label>
+        <input id="re" type="email" placeholder="you@example.com" autocomplete="email">
+        <label class="field-label" for="rph">Phone Number</label>
+        <input id="rph" type="tel" placeholder="10-digit mobile number" autocomplete="tel">
+        <label class="field-label" for="rp">Password</label>
+        <input id="rp" type="password" placeholder="Password (8+ chars)" autocomplete="new-password">
+        <button id="regBtn" type="button">Create Account</button>
+      </div>
     </section>
   </main>
 
@@ -47,37 +60,45 @@
     </section>
 
     <section class="wide">
-      <h3>Live Parking Slots</h3>
+      <div class="section-head">
+        <h3>Live Parking Slots</h3>
+        <span class="hint-text" id="slotHint">Tap an available slot to book</span>
+      </div>
       <div class="grid" id="slots"></div>
     </section>
 
     <section id="bookBox" class="stack">
-      <h3>Book a Slot</h3>
-      <input id="vehicle" placeholder="Vehicle no. e.g. TS09AB1234">
+      <h3>Quick Book a Slot</h3>
+      <label class="field-label" for="vehicle">Vehicle Number</label>
+      <input id="vehicle" placeholder="e.g. TS09AB1234">
+      <label class="field-label" for="type">Vehicle Type</label>
       <select id="type">
         <option value="Car">Car</option>
         <option value="Bike">Bike</option>
         <option value="SUV">SUV</option>
       </select>
+      <label class="field-label" for="slot">Available Slot</label>
       <select id="slot"></select>
-      <button id="bookBtn">Book (Held 30 min)</button>
+      <button id="bookBtn" type="button">Book Slot (Held 30 min)</button>
     </section>
 
     <section id="myBox">
       <h3>My Bookings</h3>
-      <div id="my"></div>
+      <div id="my" class="bookings-list"></div>
     </section>
 
     <section id="scanBox" class="stack">
       <h3>Gate Scanner</h3>
+      <label class="field-label" for="action">Gate Direction</label>
       <select id="action">
         <option value="entry">Entry Gate</option>
         <option value="exit">Exit Gate</option>
       </select>
-      <button id="camBtn">Start Camera</button>
+      <button id="camBtn" type="button">Start Camera</button>
       <div id="reader"></div>
+      <label class="field-label" for="code">Manual Booking Code</label>
       <input id="code" placeholder="Or type the booking code">
-      <button id="codeBtn">Verify Code</button>
+      <button id="codeBtn" type="button">Verify Code</button>
     </section>
 
     <section id="utilBox">
@@ -88,18 +109,63 @@
 
     <section class="wide" id="histBox">
       <h3>Recent Activity</h3>
-      <table id="hist"></table>
+      <div class="table-wrap">
+        <table id="hist"></table>
+      </div>
     </section>
 
     <section class="wide" id="adminBox">
       <h3>Admin Panel</h3>
       <div class="inline-form">
         <input id="newSlot" placeholder="New slot e.g. B1">
-        <button id="slotBtn">Add Slot</button>
+        <button id="slotBtn" type="button">Add Slot</button>
       </div>
-      <table id="users"></table>
+      <div class="table-wrap">
+        <table id="users"></table>
+      </div>
     </section>
   </main>
+
+  <!-- Click-a-Slot Booking Popup Modal -->
+  <div id="bookModalOverlay" class="popup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="popup-card popup-book">
+      <div class="book-modal-head">
+        <div>
+          <span class="slot-pill-badge" id="bookModalSlotBadge">Slot A1</span>
+          <h3 id="bookModalTitle">Reserve Parking Slot</h3>
+        </div>
+        <button id="bookModalClose" type="button" class="icon-close" aria-label="Close">✕</button>
+      </div>
+      <div class="stack" style="text-align:left;">
+        <label class="field-label" for="modalVehicle">Vehicle Number</label>
+        <input id="modalVehicle" placeholder="e.g. TS09AB1234" autocomplete="off">
+        <label class="field-label">Vehicle Type</label>
+        <div class="type-pills" id="modalTypePills">
+          <button type="button" class="type-pill active" data-vtype="Car">🚗 Car</button>
+          <button type="button" class="type-pill" data-vtype="Bike">🏍️ Bike</button>
+          <button type="button" class="type-pill" data-vtype="SUV">🚙 SUV</button>
+        </div>
+        <p class="hold-note">⏱ Slot will be held for <b>30 minutes</b> with a live countdown.</p>
+        <div class="modal-actions">
+          <button id="bookModalCancel" type="button" class="btn-secondary">Cancel</button>
+          <button id="bookModalSubmit" type="button">Confirm Booking</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Feedback & Greeting Popup Modal -->
+  <div id="popupOverlay" class="popup-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+    <div id="popupCard" class="popup-card is-success">
+      <div class="confetti-burst" id="popupBurst" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div id="popupIcon" class="popup-icon" aria-hidden="true">✓</div>
+      <h3 id="popupTitle">Success</h3>
+      <div id="popupBody" class="popup-body"></div>
+      <button id="popupClose" type="button" class="popup-btn">Done</button>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="msg"></div>
